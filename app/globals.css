@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'Sentient';
+  src: url('/Sentient-Extralight.woff') format('woff');
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sentient';
+  src: url('/Sentient-LightItalic.woff') format('woff');
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --background: #000000;
+  --foreground: #ffffff;
+  --primary: #FFC700;
+  --primary-foreground: #ffffff;
+  --border: #424242;
+  --muted-foreground: #a3a3a3;
+  --card: rgb(0 0 0 / 0.72);
+}
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 1rem;
+
+  @media (width >= 768px) {
+    padding-inline: 2rem;
+  }
+
+  @media (width >= 1280px) {
+    padding-inline: 3rem;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+
+  --font-mono: var(--font-geist-mono);
+  --font-sentient: 'Sentient', sans-serif;
+
+  --shadow-glow: 0 0 8px 2px var(--tw-shadow-color);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--background);
+}
+
+#webgl {
+  top: 0;
+  left: 0;
+  position: fixed;
+  height: 100svh;
+  width: 100%;
+}
+
+#webgl canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* Scroll reveal */
+.sdk-reveal {
+  transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.sdk-reveal[data-reveal="out"] {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+/* Namespace marquee */
+.sdk-marquee {
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+.sdk-marquee-track {
+  animation: sdk-marquee 40s linear infinite;
+}
+@keyframes sdk-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Downloads band */
+.sdk-download-band {
+  background:
+    linear-gradient(to right, transparent, color-mix(in srgb, var(--primary) 55%, transparent), transparent) top / 100% 1px no-repeat,
+    linear-gradient(to right, transparent, color-mix(in srgb, var(--primary) 55%, transparent), transparent) bottom / 100% 1px no-repeat,
+    var(--card);
+}
+
+/* Comparison rows */
+.sdk-compare-row + .sdk-compare-row {
+  border-top: 1px solid var(--border);
+}
+
+/* FAQ */
+.sdk-faq-item summary {
+  list-style: none;
+}
+.sdk-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.sdk-faq-item .sdk-faq-icon {
+  transition: transform 200ms ease-out;
+}
+.sdk-faq-item[open] .sdk-faq-icon {
+  transform: rotate(45deg);
+}
+
+/* Phase timeline */
+.sdk-phase-line {
+  background: linear-gradient(to bottom, var(--primary), var(--border) 40%, transparent);
+}
+
+/* Funnel bars */
+.sdk-bar {
+  transform-origin: left;
+  animation: sdk-bar-grow 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--bar-delay, 0ms);
+}
+@keyframes sdk-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .sdk-reveal,
+  .sdk-reveal[data-reveal="out"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .sdk-marquee-track,
+  .sdk-bar {
+    animation: none;
+  }
+}

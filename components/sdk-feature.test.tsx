@@ -1,0 +1,36 @@
+import { renderToStaticMarkup } from "react-dom/server"
+import { describe, expect, it } from "vitest"
+import { SdkFeature } from "@/components/sdk-feature"
+import { SDK_FEATURES, getSdkFeature } from "@/lib/sdk-content"
+
+describe("SdkFeature", () => {
+  const feature = getSdkFeature("payments")!
+  const html = renderToStaticMarkup(<SdkFeature feature={feature} />)
+
+  it("renders one h1 equal to the feature name", () => {
+    const headings = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/g) ?? []
+    expect(headings).toHaveLength(1)
+    expect(headings[0]?.replace(/<[^>]+>/g, "")).toBe(feature.name)
+  })
+
+  it("shows the namespace and every operation", () => {
+    expect(html).toContain(feature.namespace)
+    for (const operation of feature.operations) expect(html).toContain(operation)
+  })
+
+  it("links related features and the docs", () => {
+    for (const slug of feature.related) expect(html).toContain(`href="/features/${slug}"`)
+    expect(html).toContain('href="https://atai.ink/docs"')
+    expect(html).toContain(`href="https://atai.ink/sdk/reference#${feature.referenceAnchor}"`)
+  })
+
+  it("never links flagship app routes", () => {
+    expect(html).not.toContain('href="/project/')
+    expect(html).not.toContain('href="/business/')
+  })
+
+  it.each(SDK_FEATURES.map((item) => item.slug))("%s renders", (slug) => {
+    const markup = renderToStaticMarkup(<SdkFeature feature={getSdkFeature(slug)!} />)
+    expect(markup.match(/<h1[\s>]/g)).toHaveLength(1)
+  })
+})
