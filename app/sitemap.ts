@@ -13,5 +13,8 @@ export default function sdkSitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
+    { url: `${SDK_SITE}/faq`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SDK_SITE}/security`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SDK_SITE}/changelog`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
   ]
 }

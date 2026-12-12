@@ -8,8 +8,9 @@ import { CtaBand } from "@/components/shared/cta-band"
 import { FaqList } from "@/components/shared/faq-list"
 import { FeatureCard } from "@/components/shared/feature-card"
 import { ButtonLink, Chip, Section, SectionHeading, TextLink } from "@/components/shared/primitives"
-import { SDK_COMPARISON, relatedFeatures, type SdkFeature } from "@/lib/sdk-content"
+import { SDK_COMPARISON, SDK_CONTENT_REVIEWED, relatedFeatures, type SdkFeature } from "@/lib/sdk-content"
 import { docsLink, featuresLink, referenceLink, registerLink } from "@/lib/sdk-links"
+import { formatDate } from "@/lib/utils"
 
 export function SdkFeature({ feature }: { feature: SdkFeature }) {
   const related = relatedFeatures(feature)
@@ -21,10 +22,10 @@ export function SdkFeature({ feature }: { feature: SdkFeature }) {
   return (
     <>
       <SdkSiteHeader activePage={featureLinkPath(feature.slug)} />
-      <main className="relative">
-        <section aria-labelledby="feature-title" className="container relative pt-36 pb-16 md:pt-48">
+      <main id="main-content" className="relative">
+        <section aria-labelledby="feature-title" className="sdk-hero-scrim-left container relative pt-36 pb-16 md:pt-48">
           <nav aria-label="Breadcrumb">
-            <ol className="flex items-center gap-2 text-xs uppercase text-muted-foreground">
+            <ol className="flex items-center gap-2 text-xs uppercase text-foreground/70">
               <li className="flex items-center gap-2">
                 <Link href="/" className="transition-colors hover:text-foreground">
                   SDK
@@ -53,8 +54,11 @@ export function SdkFeature({ feature }: { feature: SdkFeature }) {
                 {feature.name}
               </h1>
               <p className="font-sentient text-2xl italic font-light text-foreground/80 text-balance">{feature.tagline}</p>
-              <p className="max-w-xl text-sm leading-relaxed text-muted-foreground text-pretty md:text-base">
+              <p className="max-w-xl text-sm leading-relaxed text-foreground/75 text-pretty md:text-base">
                 {feature.description}
+              </p>
+              <p className="text-xs uppercase tracking-widest text-muted-foreground">
+                Last reviewed <time dateTime={SDK_CONTENT_REVIEWED}>{formatDate(SDK_CONTENT_REVIEWED)}</time>
               </p>
               <ul aria-label="Operations" className="flex flex-wrap gap-2">
                 <li>
@@ -70,7 +74,7 @@ export function SdkFeature({ feature }: { feature: SdkFeature }) {
               </ul>
               <div className="mt-4 flex flex-col gap-4 sm:flex-row">
                 <ButtonLink href={registerLink()}>Start building free</ButtonLink>
-                <ButtonLink href={referenceLink(feature.referenceAnchor)} variant="outline">
+                <ButtonLink href={referenceLink("capabilities")} variant="outline">
                   Read the reference
                 </ButtonLink>
               </div>
@@ -136,7 +140,10 @@ export function SdkFeature({ feature }: { feature: SdkFeature }) {
                   </li>
                 ))}
               </ul>
-              <TextLink href={referenceLink(feature.referenceAnchor)}>Full reference</TextLink>
+              <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+                <TextLink href={referenceLink("capabilities")}>Full reference</TextLink>
+                <TextLink href={`/features/${feature.slug}/raw`}>Read as Markdown</TextLink>
+              </div>
             </div>
             <FadeIn className="flex min-w-0 flex-col gap-3">
               <p className="text-xs uppercase tracking-widest text-muted-foreground">Sample response</p>

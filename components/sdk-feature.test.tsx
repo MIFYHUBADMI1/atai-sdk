@@ -18,10 +18,15 @@ describe("SdkFeature", () => {
     for (const operation of feature.operations) expect(html).toContain(operation)
   })
 
-  it("links related features and the docs", () => {
+  it("links related features, the docs and the valid reference anchor", () => {
     for (const slug of feature.related) expect(html).toContain(`href="/features/${slug}"`)
     expect(html).toContain('href="https://atai.ink/docs"')
-    expect(html).toContain(`href="https://atai.ink/sdk/reference#${feature.referenceAnchor}"`)
+    expect(html).toContain('href="https://atai.ink/sdk#capabilities"')
+    expect(html).not.toContain("atai.ink/sdk/reference")
+  })
+
+  it("offers a markdown alternate", () => {
+    expect(html).toContain(`href="/features/${feature.slug}/raw"`)
   })
 
   it("never links flagship app routes", () => {

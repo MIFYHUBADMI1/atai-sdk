@@ -1,0 +1,18 @@
+/* TEAM */
+Organization: Atai
+Site: https://atai.ink
+Contact: https://atai.ink
+Location: Remote
+
+/* THANKS */
+Built on the open-source work of the Next.js, React, Tailwind CSS, three.js and lucide communities.
+
+/* SITE */
+Last update: 2026-12-12
+Language: English
+Doctype: HTML5
+Standards: HTML5, CSS3, ECMAScript
+Components: Next.js, React, TypeScript, Tailwind CSS, three.js, lucide-react
+Software: Node.js, pnpm, Vitest, ESLint, Vercel
+Security: https://sdk.atai.ink/security
+LLM index: https://sdk.atai.ink/llms.txt

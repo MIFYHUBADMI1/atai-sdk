@@ -1,0 +1,54 @@
+# Atai SDK
+
+> The official TypeScript SDK for the Atai Runtime API. One project-scoped key gives your app AI, payments, analytics, email, search, maps, notifications, data, vectors, scheduling, scraping and voice.
+
+Atai SDK (`@atai-group/sdk`, v1.1.1) is an ESM-only TypeScript client with zero runtime dependencies. It runs on Node 18+, serverless, edge runtimes and browsers. Install with `npm install @atai-group/sdk`, set `ATAI_API_KEY`, then create a client with `Atai.fromEnv()`. Every call is metered in Atai credits behind one key; provider accounts and provider keys stay inside Atai.
+
+Last updated: 2026-12-12.
+
+## Core pages
+
+- [Atai SDK home](https://sdk.atai.ink/): Product overview, quickstart, capabilities, security, FAQ and release entry points.
+- [Features index](https://sdk.atai.ink/features): All twelve typed capabilities with links to each detail page.
+- [FAQ](https://sdk.atai.ink/faq): What the SDK is, billing, edge support, browser-safe keys and the reference.
+- [Security](https://sdk.atai.ink/security): Key handling, scopes, rotation, revocation and vulnerability disclosure.
+- [Changelog](https://sdk.atai.ink/changelog): Every published version with its release date.
+
+## Capabilities
+
+- [AI text generation](https://sdk.atai.ink/features/ai): `atai.ai` — chat, completion and embeddings through one typed namespace.
+- [Payments and subscriptions](https://sdk.atai.ink/features/payments): `atai.payments` — hosted checkout, subscriptions, payments and payouts.
+- [Product analytics](https://sdk.atai.ink/features/analytics): `atai.analytics` — events, identify, summaries, funnels, retention, timeline and raw queries.
+- [Transactional email](https://sdk.atai.ink/features/email): `atai.email` — receipts, resets and digests with text and HTML bodies.
+- [Web search](https://sdk.atai.ink/features/search): `atai.search` — ranked live web results with titles, URLs and descriptions.
+- [Maps and geocoding](https://sdk.atai.ink/features/maps): `atai.maps` — geocode and reverse geocode addresses and coordinates.
+- [Realtime notifications](https://sdk.atai.ink/features/notifications): `atai.notifications` — broadcast updates on named channels without a socket server.
+- [The app database](https://sdk.atai.ink/features/database): `atai.db` — query, create, edit and delete records with filters and pagination.
+- [Semantic search and RAG](https://sdk.atai.ink/features/vectors): `atai.vectors` — upsert, search and delete embeddings with metadata.
+- [Bookings and scheduling](https://sdk.atai.ink/features/calendar): `atai.calendar` — list and create bookings with attendee time zones.
+- [Web scraping](https://sdk.atai.ink/features/scrape): `atai.web` — turn a public page into clean Markdown with links.
+- [Text to speech](https://sdk.atai.ink/features/voice): `atai.voice` — synthesize speech and play it with a data URL helper.
+
+## Documentation and resources
+
+- [SDK and API reference](https://atai.ink/sdk): The typed client, authentication, scopes, capabilities and REST reference.
+- [Runtime API docs](https://atai.ink/docs): The request envelope, authentication, errors and limits.
+- [Playground](https://atai.ink/developers/playground): Call every endpoint with a real key.
+- [Pricing](https://atai.ink/pricing): Plans and Atai credit pricing.
+- [Blog](https://atai.ink/blog): Product notes, comparisons and engineering posts.
+- [Resource library](https://atai.ink/resources): Playbooks, templates and walkthrough videos.
+- [Developers](https://atai.ink/developers): Developer hub and tooling.
+- [npm package](https://www.npmjs.com/package/@atai-group/sdk): Install and version history.
+- [GitHub repository](https://github.com/MIFYHUBADMI1/atai.ink): Source and issues.
+
+## Trust and transparency
+
+- [Terms](https://atai.ink/terms)
+- [Privacy](https://atai.ink/privacy)
+- [Security policy](https://sdk.atai.ink/.well-known/security.txt)
+- [humans.txt](https://sdk.atai.ink/humans.txt)
+
+## Optional
+
+- [llms-full.txt](https://sdk.atai.ink/llms-full.txt): Expanded Markdown content for retrieval and ingestion.
+- [Sitemap](https://sdk.atai.ink/sitemap.xml): Canonical list of indexable pages.

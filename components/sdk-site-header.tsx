@@ -24,11 +24,18 @@ export function SdkSiteHeader({ activePage }: { activePage?: string }) {
   const isActive = (href: string) => activePage === href || (href !== "/" && activePage?.startsWith(`${href}/`))
 
   return (
-    <div
-      className={cn(
+    <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:border focus:border-primary focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:uppercase focus:text-foreground"
+      >
+        Skip to content
+      </a>
+      <div
+        className={cn(
         "fixed inset-x-0 top-0 z-50 border-b transition-[padding,background-color,border-color] duration-300 ease-out",
         scrolled || open
-          ? "border-border/70 bg-background/90 py-4"
+          ? "border-border/70 bg-background/95 py-4"
           : "border-transparent bg-transparent py-6 md:py-10",
       )}
     >
@@ -45,7 +52,7 @@ export function SdkSiteHeader({ activePage }: { activePage?: string }) {
               aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
                 "text-sm uppercase transition-colors duration-150 ease-out hover:text-foreground",
-                isActive(item.href) ? "text-foreground" : "text-foreground/60",
+                isActive(item.href) ? "text-foreground" : "text-foreground/75",
               )}
             >
               {item.label}
@@ -106,6 +113,7 @@ export function SdkSiteHeader({ activePage }: { activePage?: string }) {
           </Dialog.Root>
         </div>
       </header>
-    </div>
+      </div>
+    </>
   )
 }

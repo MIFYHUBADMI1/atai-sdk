@@ -3,15 +3,21 @@ import { SdkBrandLogo } from "@/components/sdk-brand-logo"
 import { SmartLink } from "@/components/shared/primitives"
 import { SDK_PACKAGE, SDK_VERSION } from "@/lib/sdk-content"
 import {
+  GITHUB_REPO_URL,
+  NPM_PACKAGE_URL,
   blogLink,
+  changelogLink,
   developersLink,
   docsLink,
+  faqLink,
   featuresLink,
+  llmsLink,
   platformLink,
   playgroundLink,
   pricingLink,
   referenceLink,
   resourcesLink,
+  securityPageLink,
 } from "@/lib/sdk-links"
 
 const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
@@ -19,9 +25,11 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
     title: "SDK",
     links: [
       { label: "Features", href: featuresLink() },
-      { label: "API reference", href: referenceLink() },
+      { label: "API reference", href: referenceLink("rest-endpoints") },
       { label: "Docs", href: docsLink() },
       { label: "Playground", href: playgroundLink() },
+      { label: "npm package", href: NPM_PACKAGE_URL },
+      { label: "GitHub", href: GITHUB_REPO_URL },
     ],
   },
   {
@@ -31,12 +39,15 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
       { label: "Capabilities", href: referenceLink("capabilities") },
       { label: "Limits", href: referenceLink("limits") },
       { label: "Security", href: referenceLink("security") },
+      { label: "FAQ", href: faqLink() },
+      { label: "Changelog", href: changelogLink() },
     ],
   },
   {
     title: "Company",
     links: [
       { label: "About", href: platformLink("/about") },
+      { label: "Security model", href: securityPageLink() },
       { label: "Blog", href: blogLink() },
       { label: "Resources", href: resourcesLink() },
       { label: "Pricing", href: pricingLink() },
@@ -92,9 +103,17 @@ export function SdkSiteFooter() {
       <div className="border-t border-border">
         <div className="container flex flex-col gap-3 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>{`© ${new Date().getFullYear()} Atai. All rights reserved.`}</p>
-          <a href={platformLink("/")} className="uppercase transition-colors hover:text-foreground">
-            atai.ink
-          </a>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <a href={llmsLink()} className="uppercase transition-colors hover:text-foreground">
+              llms.txt
+            </a>
+            <a href="mailto:security@atai.ink" className="transition-colors hover:text-foreground">
+              security@atai.ink
+            </a>
+            <a href={platformLink("/")} className="uppercase transition-colors hover:text-foreground">
+              atai.ink
+            </a>
+          </div>
         </div>
       </div>
     </footer>

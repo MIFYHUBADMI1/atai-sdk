@@ -15,7 +15,7 @@ export function CtaBand({
   tertiary?: { label: string; href: string }
 }) {
   return (
-    <section aria-labelledby="final-cta" className="container relative py-24 md:py-36">
+    <section aria-labelledby="final-cta" className="sdk-hero-scrim container relative py-24 md:py-36">
       <FadeIn className="flex flex-col items-center gap-8 text-center">
         <h2 id="final-cta" className="max-w-3xl font-sentient text-5xl leading-tight text-balance md:text-6xl">
           {title}

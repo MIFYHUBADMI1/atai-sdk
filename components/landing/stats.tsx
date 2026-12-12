@@ -1,7 +1,14 @@
 import { AnimatedCounter, FadeIn } from "@/components/sdk-ui"
 import { ButtonLink } from "@/components/shared/primitives"
-import { SDK_DOWNLOADS_LABEL, SDK_STATS } from "@/lib/sdk-content"
+import {
+  SDK_CAPABILITY_COUNT,
+  SDK_LATEST_RELEASE,
+  SDK_RELEASE_COUNT,
+  SDK_STATS,
+  SDK_VERSION,
+} from "@/lib/sdk-content"
 import { NPM_PACKAGE_URL, docsLink, referenceLink } from "@/lib/sdk-links"
+import { formatDate } from "@/lib/utils"
 
 export function Stats() {
   return (
@@ -25,16 +32,20 @@ export function Stats() {
   )
 }
 
-export function DownloadsBand() {
+export function ReleaseBand() {
   return (
-    <section aria-labelledby="downloads-title" className="sdk-download-band relative">
+    <section aria-labelledby="release-title" className="sdk-release-band relative">
       <FadeIn className="container flex flex-col items-start gap-10 py-16 md:py-20 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col gap-3">
-          <h2 id="downloads-title" className="font-sentient text-6xl leading-none text-primary md:text-8xl">
-            {SDK_DOWNLOADS_LABEL}
+          <h2 id="release-title" className="font-sentient text-6xl leading-none text-primary md:text-8xl">
+            v{SDK_VERSION}
           </h2>
-          <p className="text-base uppercase tracking-widest text-foreground md:text-lg">weekly npm downloads</p>
-          <p className="text-sm text-muted-foreground">and growing, week over week.</p>
+          <p className="text-base uppercase tracking-widest text-foreground md:text-lg">latest release</p>
+          <p className="text-sm text-muted-foreground">
+            Published{" "}
+            <time dateTime={SDK_LATEST_RELEASE.date}>{formatDate(SDK_LATEST_RELEASE.date)}</time> ·{" "}
+            {SDK_CAPABILITY_COUNT} typed capabilities · 0 runtime dependencies · {SDK_RELEASE_COUNT} releases
+          </p>
         </div>
         <div className="flex flex-col gap-4 sm:flex-row">
           <ButtonLink href={NPM_PACKAGE_URL} size="xs">
@@ -43,7 +54,7 @@ export function DownloadsBand() {
           <ButtonLink href={docsLink()} size="xs" variant="outline">
             Read the docs
           </ButtonLink>
-          <ButtonLink href={referenceLink()} size="xs" variant="outline">
+          <ButtonLink href={referenceLink("rest-endpoints")} size="xs" variant="outline">
             API reference
           </ButtonLink>
         </div>

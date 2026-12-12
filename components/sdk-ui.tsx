@@ -21,7 +21,8 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react"
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useEffect, useRef, useState } from "react"
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion"
 import { cn } from "@/lib/utils"
 import type { SdkIconName } from "@/lib/sdk-content"
 
@@ -59,22 +60,6 @@ export function SdkIconTile({ name, className }: { name: SdkIconName; className?
     >
       <SdkIcon name={name} />
     </span>
-  )
-}
-
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
-
-function subscribeReducedMotion(onChange: () => void) {
-  const query = window.matchMedia(REDUCED_MOTION)
-  query.addEventListener("change", onChange)
-  return () => query.removeEventListener("change", onChange)
-}
-
-function usePrefersReducedMotion() {
-  return useSyncExternalStore(
-    subscribeReducedMotion,
-    () => window.matchMedia(REDUCED_MOTION).matches,
-    () => false,
   )
 }
 
@@ -164,17 +149,22 @@ export function CopyButton({ value, label = "Copy", className }: { value: string
     }
   }
   return (
-    <button
-      type="button"
-      onClick={onCopy}
-      aria-label={copied ? "Copied" : label}
-      className={cn(
-        "inline-flex size-8 items-center justify-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary",
-        className,
-      )}
-    >
-      {copied ? <Check className="size-4 text-primary" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={onCopy}
+        aria-label={copied ? "Copied" : label}
+        className={cn(
+          "inline-flex size-8 items-center justify-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary",
+          className,
+        )}
+      >
+        {copied ? <Check className="size-4 text-primary" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+      </button>
+      <span className="sr-only" aria-live="polite">
+        {copied ? "Copied to clipboard" : ""}
+      </span>
+    </>
   )
 }
 

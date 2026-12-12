@@ -5,7 +5,7 @@ import { NamespaceMarquee } from "@/components/landing/marquee"
 import { Quickstart } from "@/components/landing/quickstart"
 import { Resources } from "@/components/landing/resources"
 import { Audience, Security } from "@/components/landing/security-audience"
-import { DownloadsBand, Stats } from "@/components/landing/stats"
+import { ReleaseBand, Stats } from "@/components/landing/stats"
 import { Phases, WhyOneKey } from "@/components/landing/why-and-phases"
 import { SdkSiteFooter } from "@/components/sdk-site-footer"
 import { SdkSiteHeader } from "@/components/sdk-site-header"
@@ -20,11 +20,11 @@ export function SdkLanding() {
   return (
     <>
       <SdkSiteHeader activePage="/" />
-      <main className="relative">
+      <main id="main-content" className="relative">
         <Hero />
         <NamespaceMarquee />
         <Stats />
-        <DownloadsBand />
+        <ReleaseBand />
         <Quickstart />
         <Capabilities />
         <WhyOneKey />

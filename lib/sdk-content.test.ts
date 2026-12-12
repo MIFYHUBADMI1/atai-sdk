@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest"
 import {
-  SDK_DOWNLOADS_LABEL,
+  SDK_CAPABILITY_COUNT,
   SDK_FAQ,
   SDK_FEATURES,
   SDK_NAV,
+  SDK_RELEASES,
+  SDK_RELEASE_COUNT,
   SDK_RESOURCES,
   SDK_STATS,
-  SDK_WEEKLY_DOWNLOADS,
+  SDK_VERSION,
   getSdkFeature,
 } from "@/lib/sdk-content"
 
@@ -32,24 +34,31 @@ describe("SDK content catalog", () => {
     }
   })
 
-  it("keeps the downloads claim in one constant", () => {
-    expect(SDK_WEEKLY_DOWNLOADS).toBe(50_000)
-    expect(SDK_DOWNLOADS_LABEL).toBe("50,000+")
-    expect(SDK_STATS[0]).toMatchObject({ value: 50_000, suffix: "+", label: "weekly npm downloads" })
+  it("uses truthful release and capability stats", () => {
+    expect(SDK_CAPABILITY_COUNT).toBe(SDK_FEATURES.length)
+    expect(SDK_RELEASES[0].version).toBe(SDK_VERSION)
+    expect(SDK_RELEASE_COUNT).toBe(SDK_RELEASES.length)
+    expect(SDK_STATS[0]).toMatchObject({ value: SDK_RELEASE_COUNT, label: "published releases" })
+    expect(SDK_STATS.some((stat) => /download/i.test(stat.label))).toBe(false)
   })
 
-  it("has a full FAQ and absolute resources", () => {
+  it("has a full FAQ and valid resources", () => {
     expect(SDK_FAQ.length).toBeGreaterThanOrEqual(6)
     const hrefs = SDK_RESOURCES.map((resource) => resource.href)
-    for (const href of hrefs) expect(href.startsWith("https://atai.ink/")).toBe(true)
-    for (const path of ["/docs/runtime-api", "/sdk/reference", "/resources", "/blog", "/developers/playground", "/pricing"]) {
+    for (const href of hrefs) {
+      expect(href.startsWith("https://atai.ink/") || href.startsWith("https://github.com/") || href.startsWith("/")).toBe(true)
+    }
+    for (const path of ["/docs/runtime-api", "/sdk", "/resources", "/blog", "/developers/playground", "/pricing"]) {
       expect(hrefs).toContain(`https://atai.ink${path}`)
     }
+    expect(hrefs).not.toContain("https://atai.ink/sdk/reference")
+    expect(SDK_FAQ.find((item) => item.question.includes("full API reference"))?.answer).toContain("atai.ink/sdk")
   })
 
   it("only links /features relatively in the nav", () => {
     for (const item of SDK_NAV) {
       expect(item.href === "/features" || item.href.startsWith("https://atai.ink/")).toBe(true)
     }
+    expect(SDK_NAV.find((item) => item.label === "API reference")?.href).toBe("https://atai.ink/sdk#rest-endpoints")
   })
 })

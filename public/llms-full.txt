@@ -1,0 +1,432 @@
+# Atai SDK — full content
+
+Source: https://sdk.atai.ink
+Package: @atai-group/sdk (v1.1.1)
+Runtime endpoint: https://atai.ink/api/runtime/v1
+License: proprietary to Atai; the npm package ships under its own license.
+
+## What Atai SDK is
+
+Atai SDK is the official TypeScript client for the Atai Runtime API. One project-scoped key gives an application AI, payments, analytics, email, search, maps, notifications, a database, vectors, scheduling, web scraping and text-to-speech. Atai routes the underlying providers internally, so the application never holds a provider account or provider key.
+
+The client is ESM-only, has zero runtime dependencies and runs on Node 18+, serverless functions, edge runtimes and browsers. Every Runtime call is metered in Atai credits per request.
+
+Tagline: One key. Every capability your app needs.
+
+## Install and authenticate
+
+```bash
+npm install @atai-group/sdk
+```
+
+```ts
+import { Atai } from "@atai-group/sdk"
+
+const atai = Atai.fromEnv() // reads ATAI_API_KEY
+```
+
+Runtime keys are server-side secrets. A publishable key (`atai_<environment>_pk_<secret>`) is analytics-only and can call `track`, nothing else. A key can be restricted to exact capabilities; calls outside its scope fail with `403 runtime_capability_not_allowed`.
+
+## Runtime envelope
+
+Any capability can also be called through the raw Runtime envelope:
+
+```bash
+curl -sS https://atai.ink/api/runtime/v1 \
+  -H "Authorization: Bearer $ATAI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"capability":"ai.text","operation":"chat","input":{"messages":[{"role":"user","content":"Hi"}]}}'
+```
+
+## Quickstart
+
+```ts
+import { Atai } from "@atai-group/sdk"
+const atai = Atai.fromEnv()
+
+const result = await atai.ai.chat({
+  messages: [
+    { role: "system", content: "You are concise." },
+    { role: "user", content: "Summarize this order." },
+  ],
+  max_tokens: 300,
+})
+
+console.log(result.content)
+```
+
+## Capabilities
+
+### AI text generation — atai.ai
+
+Chat, completions and embeddings through one typed namespace. Pick a model or use Atai's default, and never hold a model provider key in your app.
+
+Operations: chat, completion, embed.
+
+Benefits: one model interface across providers; no provider keys; responses carry finish reason and token usage.
+
+Use cases: in-app assistant, content generation, classification.
+
+```ts
+const result = await atai.ai.chat({
+  model: "openai/gpt-5.2", // optional; Atai's default otherwise
+  messages: [
+    { role: "system", content: "You are concise." },
+    { role: "user", content: "Summarize this order." },
+  ],
+  max_tokens: 300, // 1–1,000,000
+  temperature: 0.4, // 0–2
+  stop: ["###"],
+  seed: 42,
+})
+```
+
+Response fields include id, model, content, finishReason and usage (inputTokens, outputTokens).
+
+FAQ: You do not need your own model provider key. Pass an optional model id such as openai/gpt-5.2; without one, Atai uses its default. It runs on edge runtimes.
+
+Page: https://sdk.atai.ink/features/ai
+
+### Payments and subscriptions — atai.payments
+
+Create hosted checkout sessions and subscriptions, then read the payment and payout feed through the same runtime key.
+
+Operations: createCheckout, createSubscription, listPayments, listPayouts.
+
+Benefits: hosted checkout instead of a card form; subscriptions with the same namespace; payment and payout feed for reconciliation.
+
+Use cases: SaaS billing, one-time products, revenue dashboards.
+
+```ts
+const checkout = await atai.payments.createCheckout({
+  items: [{ productId: "pdt_0NmxWCnTidDQjIl0YqkqV", quantity: 1 }],
+  customerEmail: "customer@example.com",
+  successUrl: "https://yourapp.com/success",
+  idempotencyKey: `checkout_${order.id}`,
+  currency: "USD",
+})
+
+redirect(checkout.checkoutUrl)
+```
+
+Response fields include checkoutId, checkoutUrl and status.
+
+FAQ: Products are created in your payments dashboard and referenced by id. Pass an idempotencyKey so a retried request never creates a second checkout.
+
+Page: https://sdk.atai.ink/features/payments
+
+### Product analytics — atai.analytics
+
+Track events and conversions, identify users, then read summaries, funnels, retention, timelines and raw events from the same namespace.
+
+Operations: track, identify, summary, funnel, retention, timeline, query.
+
+Benefits: one event model for page views, conversions and revenue; funnels and retention without SQL; a publishable key can call track from the browser and nothing else.
+
+Use cases: onboarding funnel, retention analysis, revenue attribution.
+
+```ts
+await atai.analytics.track({
+  events: [
+    { name: "signup", kind: "conversion", visitorId, userId: user.id, path: "/signup" },
+  ],
+  idempotencyKey: `events_${batchId}`,
+})
+
+const funnel = await atai.analytics.funnel({
+  windowDays: 7,
+  steps: [
+    { type: "page", value: "/" },
+    { type: "page", value: "/pricing" },
+    { type: "event", value: "signup" },
+  ],
+})
+```
+
+FAQ: Browser tracking works with a publishable key, which can call track only; reads need a server-side runtime key. Revenue is reported per currency, never summed across currencies.
+
+Page: https://sdk.atai.ink/features/analytics
+
+### Transactional email — atai.email
+
+Send receipts, password resets and digests with text and HTML bodies and a reply-to address, without adding an email vendor.
+
+Operations: send.
+
+Benefits: text and HTML in one call; reply-to support; delivery handled inside Atai and billed in credits.
+
+Use cases: receipts, account email, digests.
+
+```ts
+await atai.email.send({
+  to: ["customer@example.com"],
+  subject: "Your receipt",
+  text: "Thanks for your purchase!",
+  html: "<p>Thanks for your purchase!</p>",
+  replyTo: "support@yourapp.com",
+})
+```
+
+FAQ: Pass html, text or both. Set replyTo to route replies to your support inbox.
+
+Page: https://sdk.atai.ink/features/email
+
+### Web search — atai.search
+
+Search the open web and get ranked results with titles, URLs and descriptions, ready to show or to ground a model.
+
+Operations: web.
+
+Benefits: live results instead of a training cutoff; ranked and clean result objects; billed in the same credits as every other call.
+
+Use cases: research assistant, grounded answers, market monitoring.
+
+```ts
+const found = await atai.search.web({
+  query: "best coffee in Kampala",
+  limit: 5,
+})
+```
+
+FAQ: Set limit on each request. Pass a result URL to atai.web.scrape to read the full page as Markdown.
+
+Page: https://sdk.atai.ink/features/search
+
+### Maps and geocoding — atai.maps
+
+Turn an address into coordinates and coordinates back into an address, with place metadata for every match.
+
+Operations: geocode, reverseGeocode.
+
+Benefits: both directions in one namespace; place metadata and formatted addresses; the maps provider key stays inside Atai.
+
+Use cases: local marketplace, delivery, check-ins.
+
+```ts
+const places = await atai.maps.geocode({ query: "Kampala", limit: 5 })
+
+const address = await atai.maps.reverseGeocode({
+  longitude: 32.58,
+  latitude: 0.34,
+})
+```
+
+FAQ: Pass limit to geocode. reverseGeocode takes named longitude and latitude fields, so order never matters.
+
+Page: https://sdk.atai.ink/features/maps
+
+### Realtime notifications — atai.notifications
+
+Broadcast a title and a body on a named channel to every subscribed app client, without running a websocket service.
+
+Operations: send.
+
+Benefits: named channels; no socket server; uses the runtime key you already have.
+
+Use cases: live orders, status updates, team alerts.
+
+```ts
+await atai.notifications.send({
+  channel: "orders",
+  title: "New order",
+  body: "Table 4 ordered.",
+})
+```
+
+FAQ: You do not run a websocket server; Atai broadcasts to subscribed app clients. Pair it with an email from the same handler.
+
+Page: https://sdk.atai.ink/features/notifications
+
+### The app database — atai.db
+
+Query, create, edit and delete app records with filters, sorting and pagination, all through the runtime key.
+
+Operations: query, create, edit, delete.
+
+Benefits: full CRUD; filter, sort and paginate on every query; no connection strings, pools or migrations.
+
+Use cases: orders and bookings, admin views, prototypes.
+
+```ts
+const { records, total } = await atai.db.query({
+  tableName: "orders",
+  filter: { status: "paid" },
+  sortBy: "createdAt",
+  sortDirection: "desc",
+  limit: 20,
+  skip: 0,
+})
+
+const created = await atai.db.create({
+  tableName: "orders",
+  data: { item: "Latte", qty: 2 },
+})
+```
+
+FAQ: Use filter, sortBy, sortDirection, limit and skip. Update with atai.db.edit using tableName, recordId and the fields to change.
+
+Page: https://sdk.atai.ink/features/database
+
+### Semantic search and RAG — atai.vectors
+
+Upsert embeddings with metadata, search for the nearest matches and delete by id. This is the storage layer behind semantic search and RAG.
+
+Operations: upsert, search, delete.
+
+Benefits: find content by meaning; metadata on every vector; no vector database vendor.
+
+Use cases: RAG over your docs, recommendations, duplicate detection.
+
+```ts
+await atai.vectors.upsert({
+  vectors: [{ id: "doc-1", values: embedding, metadata: { page: 1 } }],
+})
+
+const hits = await atai.vectors.search({ vector: embedding, topK: 5 })
+```
+
+FAQ: You bring the embedding values; Atai stores and searches them. Remove documents with atai.vectors.delete and the ids to remove.
+
+Page: https://sdk.atai.ink/features/vectors
+
+### Bookings and scheduling — atai.calendar
+
+List upcoming bookings and create new ones with an attendee and their time zone, the scheduling layer most apps build twice.
+
+Operations: listBookings, createBooking.
+
+Benefits: bookings built in; per-attendee time zones; status filters.
+
+Use cases: service booking, staff schedules, reminders.
+
+```ts
+const bookings = await atai.calendar.listBookings({ limit: 10, status: "upcoming" })
+
+await atai.calendar.createBooking({
+  start: "2026-10-02T09:00:00Z",
+  attendee: { name: "Ada Lovelace", email: "ada@example.com", timeZone: "Europe/London" },
+})
+```
+
+FAQ: Set attendee.timeZone, for example Europe/London. Pass status: "upcoming" to listBookings.
+
+Page: https://sdk.atai.ink/features/calendar
+
+### Web scraping — atai.web
+
+Fetch a public URL and get its title, readable Markdown and links, with a flag when the content was truncated.
+
+Operations: scrape.
+
+Benefits: clean Markdown without navigation, ads or scripts; links included; truncation flag.
+
+Use cases: model context, import flows, change monitoring.
+
+```ts
+const page = await atai.web.scrape({ url: "https://example.com" })
+
+console.log(page.title, page.markdown)
+```
+
+Response fields: url, title, markdown, links, truncated, creditsUsed.
+
+FAQ: Public URLs only; pages behind a login are not fetched. Links are returned as a links array when present.
+
+Page: https://sdk.atai.ink/features/scrape
+
+### Text to speech — atai.voice
+
+Synthesize speech from text and get base64 audio with its MIME type, plus a helper that turns it into a playable data URL.
+
+Operations: synthesize.
+
+Benefits: playable output via toDataUrl; optional voiceId; character usage reported.
+
+Use cases: accessibility, voice replies, audio content.
+
+```ts
+const speech = await atai.voice.synthesize({ text: "Hello!" })
+
+const src = atai.voice.toDataUrl(speech) // "data:audio/mpeg;base64,…"
+```
+
+Response fields: audioBase64, mimeType, voiceId, modelId, characters.
+
+FAQ: Pass voiceId to choose a voice; otherwise the default voice is used. Play audio with atai.voice.toDataUrl(speech) as an audio src.
+
+Page: https://sdk.atai.ink/features/voice
+
+## Why one key
+
+| Concern | Stitched providers | Atai SDK |
+| --- | --- | --- |
+| Providers | Six accounts, six keys, six invoices | One Atai key and one credit meter |
+| Integration | Six SDKs, six wire formats, six error shapes | One typed client and one response shape |
+| Billing | Per-provider invoices and rate limits to reconcile | Every call metered in Atai credits |
+| Secrets | Provider keys spread across the app and CI | Provider keys stay inside Atai |
+| Runtime | Node-only SDKs with heavy dependency trees | ESM-only, zero dependencies, edge-ready |
+
+## Who it is for
+
+- Founders: ship the first version with AI, payments and email working, without opening six vendor accounts.
+- Product teams: add a capability with one namespace call instead of a new integration, review and secret.
+- Agencies: reuse one client across every client project and keep the bill in a single credit meter.
+- AI builders: ground models with search, scraping and vectors, then act on the answer through the same key.
+
+## Security
+
+- Runtime keys are server-side secrets. The key never reaches the browser.
+- A publishable key is analytics-only and can call track, nothing else.
+- Scopes restrict a key to exact capabilities; anything outside its scope returns 403 runtime_capability_not_allowed.
+- Rotating issues a new secret and retires the old one immediately. Revoked and expired keys never authenticate again.
+- Every call is metered in Atai credits per request.
+
+## FAQ
+
+Q: What is the Atai SDK?
+A: The official TypeScript client for the Atai Runtime API. One project-scoped key gives your app AI, data, payments, messaging, maps, scheduling and analytics.
+
+Q: Do I need accounts with each provider?
+A: No. Atai routes the providers internally. Your app speaks Atai capabilities, and provider accounts and keys stay inside Atai.
+
+Q: How is usage billed?
+A: Each Runtime call is metered in Atai credits. You top up credits in your Atai account; there is no per-provider invoice to reconcile.
+
+Q: Does it run on the edge?
+A: Yes. The SDK is ESM-only, has zero runtime dependencies, and runs on Node 18+, serverless, edge runtimes and browsers.
+
+Q: Can I add it to an existing app?
+A: Yes. Install the package, set ATAI_API_KEY, and call a namespace. There is no migration or new hosting requirement.
+
+Q: Is there a key that is safe in the browser?
+A: A publishable key (atai_<environment>_pk_<secret>) is analytics-only and can call track. Every other capability needs a server-side runtime key.
+
+Q: Which capabilities are typed in 1.1.1?
+A: The twelve namespaces on this site. Image, video, vision, speech and transcription are available through the Runtime API envelope, without a typed helper yet.
+
+Q: Where is the full API reference?
+A: The complete reference is at https://atai.ink/sdk, and the product documentation is at https://atai.ink/docs.
+
+## Links
+
+- Home: https://sdk.atai.ink/
+- Features: https://sdk.atai.ink/features
+- Runtime API docs: https://atai.ink/docs
+- SDK reference: https://atai.ink/sdk
+- Playground: https://atai.ink/developers/playground
+- Pricing: https://atai.ink/pricing
+- Blog: https://atai.ink/blog
+- Resources: https://atai.ink/resources
+- npm: https://www.npmjs.com/package/@atai-group/sdk
+
+## Trust and transparency
+
+- FAQ: https://sdk.atai.ink/faq
+- Security: https://sdk.atai.ink/security
+- Changelog: https://sdk.atai.ink/changelog
+- Security policy: https://sdk.atai.ink/.well-known/security.txt
+- GitHub: https://github.com/MIFYHUBADMI1/atai.ink
+- npm: https://www.npmjs.com/package/@atai-group/sdk
+- Terms: https://atai.ink/terms
+- Privacy: https://atai.ink/privacy
+- Last updated: 2026-12-12

@@ -12,14 +12,14 @@ export function SdkFeaturesIndex() {
   return (
     <>
       <SdkSiteHeader activePage="/features" />
-      <main className="relative">
-        <section aria-labelledby="features-title" className="container relative flex flex-col items-center pt-40 pb-16 text-center md:pt-52">
+      <main id="main-content" className="relative">
+        <section aria-labelledby="features-title" className="sdk-hero-scrim container relative flex flex-col items-center pt-40 pb-20 text-center md:pt-52">
           <Pill className="mb-6">The capability catalog</Pill>
           <h1 id="features-title" className="font-sentient text-5xl leading-tight text-balance sm:text-6xl md:text-7xl">
             Twelve capabilities. <br />
             <i className="font-light">One</i> client.
           </h1>
-          <p className="mt-8 max-w-[480px] text-sm leading-relaxed text-foreground/60 text-balance sm:text-base">
+          <p className="mt-8 max-w-[480px] text-sm leading-relaxed text-foreground/75 text-balance sm:text-base">
             Every namespace below shares the same key, the same client and the same credit meter.
           </p>
           <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row">

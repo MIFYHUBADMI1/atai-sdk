@@ -1,29 +1,13 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: 'Sentient';
-  src: url('/Sentient-Extralight.woff') format('woff');
-  font-weight: 200;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Sentient';
-  src: url('/Sentient-LightItalic.woff') format('woff');
-  font-weight: 300;
-  font-style: italic;
-  font-display: swap;
-}
-
 :root {
   --background: #000000;
   --foreground: #ffffff;
   --primary: #FFC700;
   --primary-foreground: #ffffff;
   --border: #424242;
-  --muted-foreground: #a3a3a3;
-  --card: rgb(0 0 0 / 0.72);
+  --muted-foreground: #b3b3b3;
+  --card: rgb(0 0 0 / 0.8);
 }
 
 @utility container {
@@ -49,7 +33,7 @@
   --color-card: var(--card);
 
   --font-mono: var(--font-geist-mono);
-  --font-sentient: 'Sentient', sans-serif;
+  --font-sentient: var(--font-sentient-family);
 
   --shadow-glow: 0 0 8px 2px var(--tw-shadow-color);
 }
@@ -61,6 +45,7 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
+  overflow-x: clip;
 }
 
 ::selection {
@@ -68,17 +53,67 @@ body {
   color: var(--background);
 }
 
+/* Keep the WebGL field on its own compositor layer so scrolling never forces
+   the browser to repaint it, and let clicks pass straight through to content. */
 #webgl {
-  top: 0;
-  left: 0;
   position: fixed;
-  height: 100svh;
+  inset: 0;
+  z-index: 0;
   width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint;
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 #webgl canvas {
+  display: block;
   width: 100%;
   height: 100%;
+}
+
+.site-background-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 38%, rgb(255 199 0 / 0.07), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 18% 18%, rgb(255 255 255 / 0.04), transparent 70%),
+    #000;
+}
+
+/* Text stays readable over the moving particle field without hiding it. */
+header,
+main :is(h1, h2, h3, p, dt, dd, summary) {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 0 18px rgb(0 0 0 / 0.35);
+}
+
+/* Soft, localized scrims behind hero copy. The particle field remains visible
+   around the edges while the text block gets a stable dark backing. */
+.sdk-hero-scrim {
+  background: radial-gradient(
+    ellipse 62% 55% at 50% 62%,
+    rgb(0 0 0 / 0.6) 0%,
+    rgb(0 0 0 / 0.28) 55%,
+    transparent 78%
+  );
+}
+
+.sdk-hero-scrim-left {
+  background: radial-gradient(
+    ellipse 62% 60% at 28% 48%,
+    rgb(0 0 0 / 0.66) 0%,
+    rgb(0 0 0 / 0.3) 55%,
+    transparent 80%
+  );
+}
+
+section[id] {
+  scroll-margin-top: 6rem;
 }
 
 /* Scroll reveal */
@@ -94,18 +129,21 @@ body {
 /* Namespace marquee */
 .sdk-marquee {
   mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  contain: paint;
 }
 .sdk-marquee-track {
   animation: sdk-marquee 40s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 @keyframes sdk-marquee {
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 /* Downloads band */
-.sdk-download-band {
+.sdk-release-band {
   background:
     linear-gradient(to right, transparent, color-mix(in srgb, var(--primary) 55%, transparent), transparent) top / 100% 1px no-repeat,
     linear-gradient(to right, transparent, color-mix(in srgb, var(--primary) 55%, transparent), transparent) bottom / 100% 1px no-repeat,

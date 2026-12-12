@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { SdkLanding } from "@/components/sdk-landing"
 import { SdkFeaturesIndex } from "@/components/sdk-features-index"
-import { SDK_FEATURES } from "@/lib/sdk-content"
+import { SDK_FEATURES, SDK_VERSION } from "@/lib/sdk-content"
 
 const RELATIVE_PLATFORM = ["/docs", "/pricing", "/blog", "/resources", "/developers", "/login", "/register", "/dashboard"]
 
@@ -13,24 +13,30 @@ describe("SdkLanding", () => {
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1)
   })
 
-  it("shows the downloads claim", () => {
-    expect(html).toContain("50,000+")
-    expect(html).toContain("weekly npm downloads")
+  it("shows the latest release instead of an unverified download count", () => {
+    expect(html).toContain(`v${SDK_VERSION}`)
+    expect(html).toContain("latest release")
+    expect(html).not.toContain("50,000+")
+    expect(html).not.toContain("weekly npm downloads")
   })
 
   it("links to the platform with absolute URLs", () => {
     for (const url of [
       "https://atai.ink/docs/runtime-api",
-      "https://atai.ink/sdk/reference",
+      "https://atai.ink/sdk",
+      "https://atai.ink/sdk#rest-endpoints",
       "https://atai.ink/blog",
       "https://atai.ink/resources",
       "https://atai.ink/pricing",
       "https://atai.ink/developers/playground",
       "https://atai.ink/register",
       "https://atai.ink/login",
+      "https://github.com/MIFYHUBADMI1/atai.ink",
+      "https://www.npmjs.com/package/@atai-group/sdk",
     ]) {
       expect(html).toContain(`href="${url}"`)
     }
+    expect(html).not.toContain("atai.ink/sdk/reference")
   })
 
   it("links every feature page", () => {

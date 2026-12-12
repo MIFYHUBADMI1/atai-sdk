@@ -2,11 +2,14 @@ import {
   blogLink,
   developersLink,
   docsLink,
+  faqLink,
+  GITHUB_REPO_URL,
   playgroundLink,
   pricingLink,
   referenceLink,
   resourcesLink,
   runtimeDocsLink,
+  securityPageLink,
 } from "@/lib/sdk-links"
 
 export type SdkIconName =
@@ -50,7 +53,6 @@ export type SdkFeature = {
   faq: SdkFaq[]
   related: string[]
   alternative: string
-  referenceAnchor: string
   keywords: string[]
 }
 
@@ -58,8 +60,15 @@ export const SDK_PACKAGE = "@atai-group/sdk"
 export const SDK_VERSION = "1.1.1"
 export const SDK_INSTALL = `npm install ${SDK_PACKAGE}`
 export const SDK_RUNTIME_URL = "https://atai.ink/api/runtime/v1"
-export const SDK_WEEKLY_DOWNLOADS = 50_000
-export const SDK_DOWNLOADS_LABEL = `${SDK_WEEKLY_DOWNLOADS.toLocaleString("en-US")}+`
+export const SDK_CAPABILITY_COUNT = 12
+export const SDK_RELEASES = [
+  { version: "1.1.1", date: "2026-12-01" },
+  { version: "1.1.0", date: "2026-11-30" },
+  { version: "1.0.0", date: "2026-09-22" },
+] as const
+export const SDK_RELEASE_COUNT = SDK_RELEASES.length
+export const SDK_LATEST_RELEASE = SDK_RELEASES[0]
+export const SDK_CONTENT_REVIEWED = "2026-12-12"
 
 export const SDK_TAGLINE = "One key. Every capability your app needs."
 export const SDK_DESCRIPTION =
@@ -88,8 +97,8 @@ export const SDK_ENVELOPE = `curl -sS ${SDK_RUNTIME_URL} \\
 export type SdkStat = { value: number; suffix?: string; label: string; detail?: string }
 
 export const SDK_STATS: SdkStat[] = [
-  { value: SDK_WEEKLY_DOWNLOADS, suffix: "+", label: "weekly npm downloads", detail: "and growing" },
-  { value: 12, label: "typed capabilities", detail: "one client" },
+  { value: SDK_RELEASE_COUNT, label: "published releases", detail: `v${SDK_VERSION} latest` },
+  { value: SDK_CAPABILITY_COUNT, label: "typed capabilities", detail: "one client" },
   { value: 0, label: "runtime dependencies", detail: "ESM-only" },
   { value: 1, label: "API key", detail: "project-scoped" },
 ]
@@ -170,13 +179,13 @@ export const SDK_FAQ: SdkFaq[] = [
       "A publishable key (atai_<environment>_pk_<secret>) is analytics-only and can call track. Every other capability needs a server-side runtime key.",
   },
   {
-    question: "Which capabilities are typed in 1.1.1?",
+    question: "Which capabilities are typed in the SDK?",
     answer:
-      "The twelve namespaces on this site. Image, video, vision, speech and transcription are available through the Runtime API envelope, without a typed helper yet.",
+      `The ${SDK_CAPABILITY_COUNT} namespaces on this site. Image, video, vision, speech and transcription are available through the Runtime API envelope, without a typed helper yet.`,
   },
   {
     question: "Where is the full API reference?",
-    answer: "The complete reference is at atai.ink/sdk/reference, and the product documentation is at atai.ink/docs.",
+    answer: "The complete reference is at atai.ink/sdk, and the product documentation is at atai.ink/docs.",
   },
 ]
 
@@ -187,12 +196,15 @@ export const SDK_RESOURCES: { label: string; href: string; description: string }
   { label: "Blog", href: blogLink(), description: "Product notes, comparisons and engineering posts." },
   { label: "Playground", href: playgroundLink(), description: "Call every endpoint with your real key." },
   { label: "Pricing", href: pricingLink(), description: "Plans and Atai credit pricing." },
+  { label: "GitHub", href: GITHUB_REPO_URL, description: "Source, issues and release history." },
+  { label: "FAQ", href: faqLink(), description: "Keys, billing, runtimes and the reference." },
+  { label: "Security", href: securityPageLink(), description: "Key handling, scopes, rotation and disclosure." },
 ]
 
 export const SDK_NAV: { href: string; label: string }[] = [
   { href: "/features", label: "Features" },
   { href: docsLink(), label: "Docs" },
-  { href: referenceLink(), label: "API reference" },
+  { href: referenceLink("rest-endpoints"), label: "API reference" },
   { href: pricingLink(), label: "Pricing" },
   { href: blogLink(), label: "Blog" },
   { href: resourcesLink(), label: "Resources" },
@@ -258,7 +270,6 @@ const result = await atai.ai.chat({
     ],
     related: ["vectors", "search", "voice"],
     alternative: "A model provider account, key and SDK",
-    referenceAnchor: "ai",
     keywords: ["AI text API", "chat completion API", "embeddings API", "TypeScript AI SDK"],
   },
   {
@@ -314,7 +325,6 @@ redirect(checkout.checkoutUrl)`,
     ],
     related: ["email", "analytics", "notifications"],
     alternative: "A payments provider account, webhooks and a separate SDK",
-    referenceAnchor: "payments",
     keywords: ["payments API", "checkout API", "subscription API", "payout API"],
   },
   {
@@ -376,7 +386,6 @@ const funnel = await atai.analytics.funnel({
     ],
     related: ["payments", "database", "ai"],
     alternative: "An analytics vendor, a tracking snippet and a separate query API",
-    referenceAnchor: "analytics",
     keywords: ["product analytics API", "funnel API", "retention API", "event tracking API"],
   },
   {
@@ -424,7 +433,6 @@ await atai.email.send({
     ],
     related: ["notifications", "payments", "calendar"],
     alternative: "An email provider account, domain setup and SDK",
-    referenceAnchor: "email",
     keywords: ["transactional email API", "send email API", "receipt email API"],
   },
   {
@@ -479,7 +487,6 @@ const found = await atai.search.web({
     ],
     related: ["scrape", "ai", "vectors"],
     alternative: "A search API account and key",
-    referenceAnchor: "search",
     keywords: ["web search API", "search API for AI", "RAG search API"],
   },
   {
@@ -527,7 +534,6 @@ const address = await atai.maps.reverseGeocode({
     ],
     related: ["calendar", "database", "notifications"],
     alternative: "A maps provider account, key and SDK",
-    referenceAnchor: "maps",
     keywords: ["geocoding API", "reverse geocoding API", "address lookup API"],
   },
   {
@@ -574,7 +580,6 @@ await atai.notifications.send({
     ],
     related: ["email", "payments", "calendar"],
     alternative: "A realtime messaging service and its client library",
-    referenceAnchor: "notifications",
     keywords: ["realtime notifications API", "push notification API", "pub sub API"],
   },
   {
@@ -634,7 +639,6 @@ const created = await atai.db.create({
     ],
     related: ["vectors", "analytics", "payments"],
     alternative: "A hosted database, a driver and connection management",
-    referenceAnchor: "database",
     keywords: ["app database API", "backend as a service", "CRUD API"],
   },
   {
@@ -681,7 +685,6 @@ const hits = await atai.vectors.search({ vector: embedding, topK: 5 })`,
     ],
     related: ["ai", "database", "search"],
     alternative: "A vector database account, index setup and client",
-    referenceAnchor: "vectors",
     keywords: ["vector database API", "semantic search API", "RAG vector store"],
   },
   {
@@ -732,7 +735,6 @@ await atai.calendar.createBooking({
     ],
     related: ["email", "notifications", "maps"],
     alternative: "A scheduling product, its embed and its API",
-    referenceAnchor: "calendar",
     keywords: ["booking API", "scheduling API", "calendar API"],
   },
   {
@@ -784,7 +786,6 @@ console.log(page.title, page.markdown)`,
     ],
     related: ["search", "ai", "vectors"],
     alternative: "A scraping service, headless browsers and an HTML-to-Markdown step",
-    referenceAnchor: "web",
     keywords: ["web scraping API", "URL to markdown API", "scrape API"],
   },
   {
@@ -835,7 +836,6 @@ const src = atai.voice.toDataUrl(speech) // "data:audio/mpeg;base64,…"`,
     ],
     related: ["ai", "notifications", "email"],
     alternative: "A speech provider account, key and SDK",
-    referenceAnchor: "voice",
     keywords: ["text to speech API", "TTS API", "voice API"],
   },
 ]

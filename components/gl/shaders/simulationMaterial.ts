@@ -14,10 +14,22 @@ function getPlane(count: number, components: number, size: number = 512, scale: 
     const z = Math.floor(i / size) / (size - 1) // Normalize to [0, 1]
     
     // Convert to centered coordinates [-0.5, 0.5] and apply scale
-    data[i4 + 0] = (x - 0.5) * 2 * scale // X position: scaled range
+    const px = (x - 0.5) * 2 * scale // X position: scaled range
+    const pz = (z - 0.5) * 2 * scale // Z position: scaled range
+    data[i4 + 0] = px
     data[i4 + 1] = 0 // Y position: flat plane at y=0
-    data[i4 + 2] = (z - 0.5) * 2 * scale // Z position: scaled range
-    data[i4 + 3] = 1.0 // W component (for RGBA texture)
+    data[i4 + 2] = pz
+
+    // Static reveal-edge noise (periodicNoise at time 0). Precomputing it here
+    // keeps the per-frame particle vertex shader free of this trig work.
+    const nx = px * 4
+    const nz = pz * 4
+    data[i4 + 3] =
+      (Math.sin(nx * 2.0) * Math.cos(nz * 1.5) +
+        Math.sin(nx * 3.2) * Math.cos(nz * 2.1) * 0.6 +
+        Math.sin(nx * 1.7) * Math.cos(nz * 2.8) * 0.4 +
+        Math.sin(nx * nz * 0.5) * 0.3) *
+      0.3
   }
   
   return data
