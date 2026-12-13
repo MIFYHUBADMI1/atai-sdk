@@ -51,8 +51,8 @@ importers:
         specifier: ^19
         version: 19.2.4(react@19.2.4)
       tailwind-merge:
-        specifier: ^2.5.5
-        version: 2.6.1
+        specifier: ^3.7.3
+        version: 3.7.3
       three:
         specifier: ^0.184.0
         version: 0.184.0
@@ -2572,8 +2572,8 @@ packages:
     peerDependencies:
       react: '>=17.0'
 
-  tailwind-merge@2.6.1:
-    resolution: {integrity: sha512-Oo6tHdpZsGpkKG88HJ8RR1rg/RdnEkQEfMoEk2x1XRI3F1AxeU+ijRXpiVUF4UbLfcxxRGw6TbUINKYdWVsQTQ==}
+  tailwind-merge@3.7.3:
+    resolution: {integrity: sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==}
 
   tailwindcss@4.2.0:
     resolution: {integrity: sha512-yYzTZ4++b7fNYxFfpnberEEKu43w44aqDMNM9MHMmcKuCH7lL8jJ4yJ7LGHv7rSwiqM0nkiobF9I6cLlpS2P7Q==}
@@ -5427,7 +5427,7 @@ snapshots:
     dependencies:
       react: 19.2.4
 
-  tailwind-merge@2.6.1: {}
+  tailwind-merge@3.7.3: {}
 
   tailwindcss@4.2.0: {}
 
