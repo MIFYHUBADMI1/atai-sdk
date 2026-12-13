@@ -136,8 +136,11 @@ atai-sdk/
 │   ├── humans.txt             # team and site credits
 │   ├── browserconfig.xml      # Microsoft tile configuration
 │   ├── og-image.png           # 1200×630 social card
-│   ├── favicon.png            # 512×512 raster icon
-│   ├── icon.svg               # adaptive SVG icon
+│   ├── favicon.png            # 512×512 raster icon (source for every size)
+│   ├── favicon.ico            # multi-size fallback for /favicon.ico
+│   ├── icon-32x32.png         # 32×32 tab icon
+│   ├── icon-192.png           # 192×192 PWA icon
+│   ├── icon-maskable-512.png  # 512×512 maskable PWA icon
 │   ├── apple-icon.png         # 180×180 Apple touch icon
 │   └── .well-known/
 │       └── security.txt       # security contact (RFC 9116)
