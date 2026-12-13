@@ -22,7 +22,9 @@ export function CtaBand({
         </h2>
         <p className="max-w-xl text-sm leading-relaxed text-muted-foreground text-pretty md:text-base">{lead}</p>
         <div className="flex flex-col items-center gap-4 sm:flex-row">
-          <ButtonLink href={primary.href}>{primary.label}</ButtonLink>
+          <ButtonLink href={primary.href} data-atai-conversion="signup_started">
+            {primary.label}
+          </ButtonLink>
           {secondary ? (
             <ButtonLink href={secondary.href} variant="outline">
               {secondary.label}

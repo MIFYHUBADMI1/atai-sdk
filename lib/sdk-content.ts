@@ -34,6 +34,24 @@ export type SdkText = { title: string; body: string }
 export type SdkFaq = { question: string; answer: string }
 export type SdkSample = { title: string; language: "json" | "ts" | "text"; code: string }
 
+export type SdkShot = {
+  src: string
+  width: number
+  height: number
+  alt: string
+  title: string
+  body: string
+  featured?: boolean
+}
+
+export type SdkDashboard = {
+  eyebrow: string
+  title: string
+  badge: string
+  note: string
+  shots: SdkShot[]
+}
+
 export type SdkFeature = {
   slug: string
   name: string
@@ -54,6 +72,7 @@ export type SdkFeature = {
   related: string[]
   alternative: string
   keywords: string[]
+  dashboard?: SdkDashboard
 }
 
 export const SDK_PACKAGE = "@atai-group/sdk"
@@ -334,7 +353,7 @@ redirect(checkout.checkoutUrl)`,
     eyebrow: "Events, funnels, retention",
     tagline: "Know what users actually do.",
     description:
-      "Track events and conversions, identify users, then read summaries, funnels, retention, timelines and raw events from the same namespace.",
+      "Record page views, clicks, scroll depth, forms, events and conversions with a publishable key, identify users after login, then read summaries, funnels, retention, session timelines and raw rows from the server — no analytics vendor and no second query API.",
     namespace: "atai.analytics",
     operations: ["track", "identify", "summary", "funnel", "retention", "timeline", "query"],
     icon: "bar-chart",
@@ -355,21 +374,50 @@ const funnel = await atai.analytics.funnel({
     { type: "page", value: "/pricing" },
     { type: "event", value: "signup" },
   ],
-})`,
+})
+
+const summary = await atai.analytics.summary({ windowDays: 7 })`,
     benefits: [
-      { title: "One event model", body: "Page views, conversions and revenue share one event shape." },
-      { title: "Funnels and retention", body: "Ask for a funnel or a retention grid instead of writing SQL." },
-      { title: "Browser-safe tracking", body: "A publishable key can call track from the browser and nothing else." },
+      {
+        title: "One event model",
+        body: "Page views, clicks, scroll depth, forms, custom events and conversions share one shape, so a funnel can mix page steps and event steps.",
+      },
+      {
+        title: "Answers without SQL",
+        body: "summary, funnel, retention, timeline and query return the numbers a founder reads for any window from 1 to 90 days.",
+      },
+      {
+        title: "Two keys, two jobs",
+        body: "A publishable key records browser events and nothing else; reads and server events need the runtime key on your server.",
+      },
     ],
     useCases: [
-      { title: "Onboarding funnel", body: "See where new users drop between landing, pricing and signup." },
-      { title: "Retention analysis", body: "Compare weekly cohorts after a launch or a pricing change." },
-      { title: "Revenue attribution", body: "Attach revenue to the events and paths that produced it." },
+      {
+        title: "Onboarding funnel",
+        body: "Step from landing page to pricing to signup as page and event steps, then see where each session leaves.",
+      },
+      {
+        title: "Retention analysis",
+        body: "Compare day or week cohorts after a launch or a pricing change and see whether the same visitors return.",
+      },
+      {
+        title: "Revenue attribution",
+        body: "Attach revenue in major units to a conversion; totals stay per currency and are never summed across them.",
+      },
     ],
     phases: [
-      { title: "Track", body: "Send events with a visitor id, and identify the user after signup." },
-      { title: "Understand", body: "Read summary, funnel, retention and timeline for a window." },
-      { title: "Improve", body: "Change the product, then compare the next window." },
+      {
+        title: "Track",
+        body: "Install the snippet for page views, clicks, scroll and forms, then send events with visitorId and userId from your server.",
+      },
+      {
+        title: "Understand",
+        body: "Read summary, funnel, retention and timeline for a 1–90 day window, filtered by path, channel, device or country.",
+      },
+      {
+        title: "Improve",
+        body: "Change the flow, then compare the next window. A result marked sampled is a floor, not an exact count.",
+      },
     ],
     response: {
       title: "summary response (abridged)",
@@ -377,16 +425,81 @@ const funnel = await atai.analytics.funnel({
       code: `{
   "sessions": 1284,
   "pageViews": 4210,
-  "bounceRate": 0.38
+  "bounceRate": 0.38,
+  "medianSessionMs": 94000
 }`,
     },
     faq: [
-      { question: "Can I track from the browser?", answer: "Yes, with a publishable key. It can call track only; reads need a server-side runtime key." },
-      { question: "Is revenue summed across currencies?", answer: "Never. Revenue is reported per currency." },
+      {
+        question: "Can I track from the browser?",
+        answer:
+          "Yes. The publishable key records page views, route changes, clicks, time on page, scroll depth, forms and the events you call with window.ataiAnalytics.track. It is write-only: summary, funnel, retention, timeline and query need the server-side runtime key.",
+      },
+      {
+        question: "How far back can I read?",
+        answer:
+          "windowDays is 1–90 and events are kept for 90 days. A funnel needs at least two steps; retention needs visitors returning in a later day or week.",
+      },
+      {
+        question: "Can I drill into a segment?",
+        answer:
+          "Funnel, retention, timeline and query accept the same filters: path, event, device, channel, country, referrerHost, userId, visitorId and sessionId.",
+      },
+      {
+        question: "Is revenue summed across currencies?",
+        answer: "Never. Revenue is reported per currency, and a conversion sent without revenue is not counted as revenue.",
+      },
+      {
+        question: "What does sampled mean?",
+        answer:
+          "sampled: true marks a capped read, so the number is a floor rather than an exact count. Widen the window or narrow the filters to read the full set.",
+      },
     ],
     related: ["payments", "database", "ai"],
     alternative: "An analytics vendor, a tracking snippet and a separate query API",
     keywords: ["product analytics API", "funnel API", "retention API", "event tracking API"],
+    dashboard: {
+      eyebrow: "Inside the product",
+      title: "The dashboard your events land in",
+      badge: "Sample data",
+      note: "Screenshots provided by one of our first users as a way of appreciating Atai. Figures are sample data; your dashboard shows your own traffic.",
+      shots: [
+        {
+          src: "/analytics/at-a-glance.webp",
+          width: 1400,
+          height: 714,
+          title: "At a glance",
+          alt: "Atai Analytics summary cards for visits, visitors, page views and converted rate, then median visit, leave after one page, pages per visit and revenue, each with its change against the previous period.",
+          body: "The selected window next to the 30 days before it: visits, visitors, page views, conversion, median visit, bounce, pages per visit and revenue.",
+          featured: true,
+        },
+        {
+          src: "/analytics/traffic-over-time.webp",
+          width: 1400,
+          height: 731,
+          title: "Traffic over time",
+          alt: "Atai Analytics daily bars for page views, visits and visitors, with a donut of sessions by channel and the top referral.",
+          body: "Page views, visits and visitors per day, plus the channel and referral each session arrived from.",
+          featured: true,
+        },
+        {
+          src: "/analytics/where-they-are.webp",
+          width: 1400,
+          height: 713,
+          title: "Where they are",
+          alt: "Atai Analytics world map of located visitors with a ranked list of top countries by share of visits.",
+          body: "Visits by country on a globe, ranked by share, so you can see which markets actually land.",
+        },
+        {
+          src: "/analytics/engagement-detail.webp",
+          width: 1400,
+          height: 731,
+          title: "Engagement detail",
+          alt: "Atai Analytics engagement panel with an intent gauge, scroll depth by page and the share of sessions reaching deep scroll.",
+          body: "How far people read, which forms they finish, where they get stuck, and the zones they press most.",
+        },
+      ],
+    },
   },
   {
     slug: "email",

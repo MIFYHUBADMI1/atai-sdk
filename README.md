@@ -57,7 +57,7 @@ The site deploys to Vercel with no required secrets. Optional environment variab
 | Styling | [Tailwind CSS 4](https://tailwindcss.com) + [shadcn/ui](https://ui.shadcn.com) primitives |
 | Animation / 3D | [three.js](https://threejs.org), [@react-three/fiber](https://docs.pmnd.rs/react-three-fiber), [@react-three/drei](https://github.com/pmndrs/drei) |
 | Icons | [lucide-react](https://lucide.dev) |
-| Analytics | [@vercel/analytics](https://vercel.com/docs/analytics) |
+| Analytics | [Atai product analytics](https://atai.ink/sdk#capabilities) — browser snippet + `@atai-group/sdk` health probe |
 | Tests | [Vitest](https://vitest.dev) |
 | Package manager | [pnpm](https://pnpm.io) (lockfile committed) |
 
@@ -100,6 +100,7 @@ Run all of them before opening a pull request.
 ```text
 atai-sdk/
 ├── app/
+│   ├── api/health/route.ts    # /api/health — Atai runtime health probe
 │   ├── favicon.ico            # browser favicon
 │   ├── globals.css            # Tailwind entry + design tokens + fonts
 │   ├── layout.tsx             # root layout, metadata, JSON-LD, background
@@ -111,6 +112,7 @@ atai-sdk/
 │       ├── page.tsx           # /features
 │       └── [slug]/page.tsx    # /features/<slug> (static, dynamicParams = false)
 ├── components/
+│   ├── analytics/             # Atai Analytics snippet and click events
 │   ├── landing/               # landing-page sections
 │   ├── shared/                # reusable primitives (section, card, FAQ, CTA)
 │   ├── gl/                    # three.js particle background
@@ -120,11 +122,15 @@ atai-sdk/
 │   ├── sdk-site-header.tsx    # site header
 │   └── sdk-site-footer.tsx    # site footer
 ├── lib/
+│   ├── analytics.ts           # browser event helpers (SSR-safe)
+│   ├── atai.ts                # lazy Atai server client
+│   ├── csp.ts                 # Content-Security-Policy builder
 │   ├── sdk-content.ts         # all copy, the feature catalog, FAQ, stats
 │   ├── sdk-links.ts           # every internal and platform URL
 │   ├── structured-data.ts     # schema.org JSON-LD builders
 │   └── utils.ts               # class-name helper
 ├── public/
+│   ├── analytics/             # dashboard screenshots (WebP, sample data)
 │   ├── llms.txt               # LLM-friendly site index
 │   ├── llms-full.txt          # expanded content for LLM ingestion
 │   ├── humans.txt             # team and site credits
@@ -150,6 +156,7 @@ atai-sdk/
 | `/changelog` | `app/changelog/page.tsx` | Static |
 | `/features/<slug>/raw` | `app/features/[slug]/raw/route.ts` | Static Markdown alternate |
 | `/features/<slug>/opengraph-image` | `app/features/[slug]/opengraph-image.tsx` | Generated OG image |
+| `/api/health` | `app/api/health/route.ts` | Dynamic — Atai runtime health probe |
 | `/sitemap.xml` | `app/sitemap.ts` | Static |
 | `/robots.txt` | `app/robots.ts` | Static |
 | `/manifest.webmanifest` | `app/manifest.ts` | Static |
@@ -202,9 +209,9 @@ If you add a top-level page, add it to `app/sitemap.ts` and to `public/llms.txt`
 1. Deploy this folder as its own Vercel project.
 2. Add `sdk.atai.ink` as the project's custom domain.
 3. The canonical origin defaults to `https://sdk.atai.ink`. Override it with `NEXT_PUBLIC_SDK_SITE_URL` if needed.
-4. Enable Web Analytics in the Vercel project so `@vercel/analytics` can load its script.
+4. Set `NEXT_PUBLIC_ATAI_PUBLISHABLE_KEY` from Atai → business → Getting started → Onboard Atai Analytics. Set `ATAI_API_KEY` (runtime key) if you want the `/api/health` probe and the boot health check.
 
-No secrets are required. Optional environment variables are documented in `.env.example`.
+No secrets are required to build or render the site. Optional environment variables are documented in `.env.example`.
 
 ### Environment variables
 
@@ -212,6 +219,22 @@ No secrets are required. Optional environment variables are documented in `.env.
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_SDK_SITE_URL` | No | `https://sdk.atai.ink` | Canonical origin used in metadata, sitemap and robots. |
 | `SDK_BASE_PATH` | No | _(empty)_ | Optional path prefix when mounting inside the flagship app. |
+| `NEXT_PUBLIC_ATAI_PUBLISHABLE_KEY` | No | _(empty)_ | Publishable browser key for Atai Analytics. It ships in the page and can only append events. |
+| `ATAI_API_KEY` | No | _(empty)_ | Runtime key for the server health probe and server events. Never expose it to the browser. |
+
+## Analytics
+
+The site measures itself with Atai's own product, not a third-party vendor.
+
+- `components/analytics/atai-analytics.tsx` renders the queue bootstrap and the deferred `https://atai.ink/atai-analytics.js` snippet with `data-atai-key`, on every route. The snippet records page views and route changes, clicks, time on page, 25/50/75/90% scroll depth, forms, rage and dead clicks, UTM/first-touch attribution and referral or direct traffic.
+- `lib/analytics.ts` wraps `window.ataiAnalytics.track` and `conversion`. `data-atai-conversion` on a link records a conversion (`signup_started` on the primary CTA); `data-atai-event` records a custom event (`code_copied` when a code block is copied).
+- `lib/atai.ts` creates the server client lazily with `Atai.fromEnv()`, so builds and tests run without `ATAI_API_KEY`. `instrumentation.ts` runs `atai.health.check()` once at boot, and `/api/health` exposes the same probe for a deploy check.
+- `lib/csp.ts` allows `https://atai.ink` in `script-src` and `connect-src` and nothing else.
+- The analytics feature page and the landing page show dashboard previews from `public/analytics/`, labelled "Sample data" and credited to a first user who sent them in.
+
+`NEXT_PUBLIC_*` values are inlined at build time, so set `NEXT_PUBLIC_ATAI_PUBLISHABLE_KEY` before `pnpm build` (Vercel does this automatically). Without the key the snippet is omitted and the site records nothing.
+
+To verify after deploying, open the site, run `window.ataiAnalytics.track("atai_setup_test", { source: "deploy" })` followed by `window.ataiAnalytics.flush()` in the console, then check for a `200` on `POST /api/analytics/collect`. The event appears under **Events received** in Atai. Add `?atai_debug=1` to a page to log the snippet's queue and collector responses.
 
 ### Embedded placement (optional)
 
@@ -226,12 +249,15 @@ pnpm test
 The suite covers:
 
 - `lib/sdk-content.test.ts` — catalog integrity: unique slugs, valid related links, required fields.
+- `lib/analytics.test.ts` — browser event helpers are SSR-safe and forward to the snippet queue.
+- `lib/csp.test.ts` — the policy allows the Atai analytics origin and drops the retired Vercel origins.
 - `components/sdk-landing.test.tsx` — landing page renders key sections.
 - `components/sdk-feature.test.tsx` — feature template renders copy and code.
 - `app/sitemap.test.ts` — sitemap lists the landing, index and every feature; robots points at the sitemap.
 - `lib/portability.test.ts` — the site never imports flagship-only modules.
 - `lib/seo.test.ts` — reference URLs, JSON-LD fields, sitemap entries and LLM-file accuracy.
 - `app/features/[slug]/raw/route.test.ts` — the Markdown alternate returns content and 404s correctly.
+- `app/api/health/route.test.ts` — the health probe reports an unconfigured key and maps a live health response.
 
 ## Quality checks
 
@@ -248,7 +274,7 @@ The GitHub Actions workflow runs the same checks plus the production dependency 
 - The WebGL bundle is lazy-loaded with `next/dynamic`, so three.js does not block the initial page.
 - Sentient is loaded through `next/font/local` with preload and a Times New Roman fallback.
 - The background uses a dedicated compositor layer, `pointer-events: none` and no scroll-triggered canvas re-measurement.
-- `@vercel/analytics` records traffic and Core Web Vitals when deployed on Vercel.
+- The Atai analytics snippet is deferred and batches events for up to five seconds; the runtime health probe runs once at boot, never per request.
 
 ## Deployment checklist
 
@@ -262,6 +288,7 @@ After deploying, verify:
 - `https://sdk.atai.ink/.well-known/security.txt`
 - `https://sdk.atai.ink/features/ai/raw`
 - `https://sdk.atai.ink/features/ai/opengraph-image`
+- `https://sdk.atai.ink/api/health`
 
 Then submit the sitemap in Google Search Console and Bing Webmaster Tools. Set `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION` in the deployment environment if you use their verification tokens.
 

@@ -1,5 +1,6 @@
 import { AnalyticsShowcase } from "@/components/landing/analytics-showcase"
 import { Capabilities } from "@/components/landing/capabilities"
+import { DashboardStrip } from "@/components/landing/dashboard-strip"
 import { Hero } from "@/components/landing/hero"
 import { NamespaceMarquee } from "@/components/landing/marquee"
 import { Quickstart } from "@/components/landing/quickstart"
@@ -30,6 +31,7 @@ export function SdkLanding() {
         <WhyOneKey />
         <Phases />
         <AnalyticsShowcase />
+        <DashboardStrip />
         <Security />
         <Audience />
         <Resources />

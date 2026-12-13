@@ -17,6 +17,11 @@ const EXAMPLE_STEPS = [
   { label: "signup", share: 18 },
 ]
 
+const CAPTURE = [
+  { title: "Recorded for you", body: "Page views and route changes, clicks, time on page, 25/50/75/90% scroll depth, forms, rage and dead clicks, UTM and first-touch attribution." },
+  { title: "Ask for", body: "summary, funnel, retention, timeline and query for a 1–90 day window, filtered by path, channel, device, country or user." },
+]
+
 export function AnalyticsShowcase() {
   return (
     <Section id="analytics" labelledBy="analytics-title">
@@ -32,6 +37,14 @@ export function AnalyticsShowcase() {
             }
             lead="Track events with the same key, then ask for a summary, a funnel, a retention grid or a timeline. No second vendor, no SQL."
           />
+          <dl className="grid gap-6 sm:grid-cols-2">
+            {CAPTURE.map((item) => (
+              <div key={item.title} className="flex flex-col gap-2 border-t border-border pt-4">
+                <dt className="text-xs uppercase tracking-widest text-muted-foreground">{item.title}</dt>
+                <dd className="text-sm leading-relaxed text-foreground/75">{item.body}</dd>
+              </div>
+            ))}
+          </dl>
           <TextLink href={featureLink("analytics")}>Explore analytics</TextLink>
         </div>
         <FadeIn className="flex min-w-0 flex-col gap-4">
@@ -57,6 +70,9 @@ export function AnalyticsShowcase() {
                 </li>
               ))}
             </ul>
+            <p className="mt-6 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
+              This site measures itself with Atai Analytics: one publishable key in the page, no third-party analytics vendor.
+            </p>
           </figure>
         </FadeIn>
       </div>

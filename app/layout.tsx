@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next"
-import { Analytics } from "@vercel/analytics/next"
 import { Geist_Mono } from "next/font/google"
 import localFont from "next/font/local"
 import "./globals.css"
+import { AtaiAnalytics } from "@/components/analytics/atai-analytics"
 import { SiteBackground } from "@/components/background/site-background"
 import { JsonLd } from "@/components/structured-data"
 import { SDK_DESCRIPTION, SDK_TAGLINE } from "@/lib/sdk-content"
@@ -144,7 +144,7 @@ export default function RootLayout({
           data={[organizationSchema(), websiteSchema(), softwareApplicationSchema(), softwareSourceCodeSchema()]}
         />
         <SiteBackground>{children}</SiteBackground>
-        <Analytics />
+        <AtaiAnalytics />
       </body>
     </html>
   )

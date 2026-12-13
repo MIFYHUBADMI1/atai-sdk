@@ -117,13 +117,19 @@ Page: https://sdk.atai.ink/features/payments
 
 ### Product analytics — atai.analytics
 
-Track events and conversions, identify users, then read summaries, funnels, retention, timelines and raw events from the same namespace.
+Record page views, clicks, scroll depth, forms, events and conversions with a publishable key, identify users after login, then read summaries, funnels, retention, session timelines and raw rows from the server.
 
 Operations: track, identify, summary, funnel, retention, timeline, query.
 
-Benefits: one event model for page views, conversions and revenue; funnels and retention without SQL; a publishable key can call track from the browser and nothing else.
+Benefits: one event model for page views, clicks, scroll depth, forms, custom events and conversions; summary, funnel, retention, timeline and query without SQL for a 1–90 day window; a publishable key records browser events and nothing else.
 
 Use cases: onboarding funnel, retention analysis, revenue attribution.
+
+The SDK site shows dashboard previews captured from the product. The figures in those previews are sample data, not traffic from any customer.
+
+The browser snippet records page views and route changes, clicks, time on page, 25/50/75/90% scroll depth, forms, rage and dead clicks, UTM and first-touch attribution, and referral or direct traffic without extra code. Send events from the server with `visitorId` and `userId`, and call `window.ataiAnalytics.identify(user.id)` after login so browser page views and server conversions join the same journey.
+
+Funnel, retention, timeline and query accept the same filters: path, event, device, channel, country, referrerHost, userId, visitorId and sessionId. `windowDays` is 1–90, events are kept 90 days, a funnel needs at least two steps, and a result with `sampled: true` is a floor rather than an exact count.
 
 ```ts
 await atai.analytics.track({
@@ -141,6 +147,8 @@ const funnel = await atai.analytics.funnel({
     { type: "event", value: "signup" },
   ],
 })
+
+const summary = await atai.analytics.summary({ windowDays: 7 })
 ```
 
 FAQ: Browser tracking works with a publishable key, which can call track only; reads need a server-side runtime key. Revenue is reported per currency, never summed across currencies.
@@ -429,4 +437,5 @@ A: The complete reference is at https://atai.ink/sdk, and the product documentat
 - npm: https://www.npmjs.com/package/@atai-group/sdk
 - Terms: https://atai.ink/terms
 - Privacy: https://atai.ink/privacy
-- Last updated: 2026-12-12
+- Measurement: this site uses Atai product analytics with a publishable browser key and no third-party analytics vendor.
+- Last updated: 2026-12-13

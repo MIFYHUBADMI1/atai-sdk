@@ -43,6 +43,18 @@ describe("SdkLanding", () => {
     for (const feature of SDK_FEATURES) expect(html).toContain(`href="/features/${feature.slug}"`)
   })
 
+  it("records the primary CTA as a conversion and says how the site is measured", () => {
+    expect(html).toContain('data-atai-conversion="signup_started"')
+    expect(html).toContain("This site measures itself with Atai Analytics")
+  })
+
+  it("shows the featured dashboard screenshots with their credit", () => {
+    expect(html).toContain('alt="Atai Analytics summary cards')
+    expect(html).toContain('alt="Atai Analytics daily bars')
+    expect(html).toContain("Sample data")
+    expect(html).toContain("provided by one of our first users")
+  })
+
   it("has no relative platform links", () => {
     for (const path of RELATIVE_PLATFORM) expect(html).not.toContain(`href="${path}"`)
   })

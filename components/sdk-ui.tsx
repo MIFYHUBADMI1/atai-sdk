@@ -22,6 +22,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import { trackEvent } from "@/lib/analytics"
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion"
 import { cn } from "@/lib/utils"
 import type { SdkIconName } from "@/lib/sdk-content"
@@ -137,12 +138,23 @@ export function AnimatedCounter({ value, suffix = "" }: { value: number; suffix?
   )
 }
 
-export function CopyButton({ value, label = "Copy", className }: { value: string; label?: string; className?: string }) {
+export function CopyButton({
+  value,
+  label = "Copy",
+  snippet,
+  className,
+}: {
+  value: string
+  label?: string
+  snippet?: string
+  className?: string
+}) {
   const [copied, setCopied] = useState(false)
   const onCopy = async () => {
     try {
       await navigator.clipboard.writeText(value)
       setCopied(true)
+      trackEvent("code_copied", snippet ? { snippet } : undefined)
       window.setTimeout(() => setCopied(false), 1600)
     } catch {
       setCopied(false)
@@ -200,7 +212,7 @@ export function SdkCodeWindow({
         </span>
         <span className="flex items-center gap-2">
           <span className="text-xs uppercase text-muted-foreground/70">{language}</span>
-          <CopyButton value={code} label={`Copy ${title}`} />
+          <CopyButton value={code} label={`Copy ${title}`} snippet={title} />
         </span>
       </figcaption>
       <pre className="overflow-x-auto p-4 text-sm leading-6 text-foreground/90">

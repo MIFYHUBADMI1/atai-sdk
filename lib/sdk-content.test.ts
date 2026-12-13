@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
   SDK_CAPABILITY_COUNT,
@@ -40,6 +42,17 @@ describe("SDK content catalog", () => {
     expect(SDK_RELEASE_COUNT).toBe(SDK_RELEASES.length)
     expect(SDK_STATS[0]).toMatchObject({ value: SDK_RELEASE_COUNT, label: "published releases" })
     expect(SDK_STATS.some((stat) => /download/i.test(stat.label))).toBe(false)
+  })
+
+  it("ships every dashboard screenshot with alt text", () => {
+    for (const feature of SDK_FEATURES) {
+      for (const shot of feature.dashboard?.shots ?? []) {
+        expect(existsSync(join(process.cwd(), "public", shot.src)), shot.src).toBe(true)
+        expect(shot.alt.length).toBeGreaterThan(20)
+        expect(shot.width).toBeGreaterThan(0)
+        expect(shot.height).toBeGreaterThan(0)
+      }
+    }
   })
 
   it("has a full FAQ and valid resources", () => {

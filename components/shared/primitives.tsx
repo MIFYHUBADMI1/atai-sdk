@@ -35,7 +35,9 @@ export function ButtonLink({
   variant?: "default" | "outline"
   size?: "default" | "sm" | "xs"
   className?: string
-} & Pick<React.ComponentProps<"a">, "onMouseEnter" | "onMouseLeave" | "onFocus" | "onBlur">) {
+} & Pick<React.ComponentProps<"a">, "onMouseEnter" | "onMouseLeave" | "onFocus" | "onBlur"> & {
+    [key: `data-${string}`]: string | undefined
+  }) {
   return (
     <Button asChild variant={variant} size={size} className={className}>
       <SmartLink href={href} {...props}>

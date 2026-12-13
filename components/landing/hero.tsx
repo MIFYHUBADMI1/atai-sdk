@@ -38,7 +38,7 @@ export function Hero() {
         </div>
 
         <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row">
-          <ButtonLink href={registerLink()} {...hoverProps}>
+          <ButtonLink href={registerLink()} {...hoverProps} data-atai-conversion="signup_started">
             [Start building free]
           </ButtonLink>
           <ButtonLink href={docsLink()} variant="outline">

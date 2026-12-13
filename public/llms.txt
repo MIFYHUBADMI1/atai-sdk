@@ -4,7 +4,7 @@
 
 Atai SDK (`@atai-group/sdk`, v1.1.1) is an ESM-only TypeScript client with zero runtime dependencies. It runs on Node 18+, serverless, edge runtimes and browsers. Install with `npm install @atai-group/sdk`, set `ATAI_API_KEY`, then create a client with `Atai.fromEnv()`. Every call is metered in Atai credits behind one key; provider accounts and provider keys stay inside Atai.
 
-Last updated: 2026-12-12.
+Last updated: 2026-12-13.
 
 ## Core pages
 
@@ -18,7 +18,7 @@ Last updated: 2026-12-12.
 
 - [AI text generation](https://sdk.atai.ink/features/ai): `atai.ai` — chat, completion and embeddings through one typed namespace.
 - [Payments and subscriptions](https://sdk.atai.ink/features/payments): `atai.payments` — hosted checkout, subscriptions, payments and payouts.
-- [Product analytics](https://sdk.atai.ink/features/analytics): `atai.analytics` — events, identify, summaries, funnels, retention, timeline and raw queries.
+- [Product analytics](https://sdk.atai.ink/features/analytics): `atai.analytics` — events, identify, summaries, funnels, retention, timelines and raw queries, plus a publishable browser key that records page views, clicks, scroll depth and forms.
 - [Transactional email](https://sdk.atai.ink/features/email): `atai.email` — receipts, resets and digests with text and HTML bodies.
 - [Web search](https://sdk.atai.ink/features/search): `atai.search` — ranked live web results with titles, URLs and descriptions.
 - [Maps and geocoding](https://sdk.atai.ink/features/maps): `atai.maps` — geocode and reverse geocode addresses and coordinates.
@@ -47,6 +47,8 @@ Last updated: 2026-12-12.
 - [Privacy](https://atai.ink/privacy)
 - [Security policy](https://sdk.atai.ink/.well-known/security.txt)
 - [humans.txt](https://sdk.atai.ink/humans.txt)
+
+This site is measured with Atai product analytics: one publishable browser key, no third-party analytics vendor.
 
 ## Optional
 

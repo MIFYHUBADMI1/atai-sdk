@@ -1,3 +1,4 @@
+import Image from "next/image"
 import Link from "next/link"
 import { ChevronRight } from "lucide-react"
 import { SdkSiteFooter } from "@/components/sdk-site-footer"
@@ -122,6 +123,36 @@ export function SdkFeature({ feature }: { feature: SdkFeature }) {
             ))}
           </ul>
         </Section>
+
+        {feature.dashboard ? (
+          <Section id="dashboard" labelledBy="dashboard-title">
+            <SectionHeading id="dashboard-title" eyebrow={feature.dashboard.eyebrow} title={feature.dashboard.title} />
+            <ul className="mt-12 grid items-start gap-4 md:grid-cols-2">
+              {feature.dashboard.shots.map((shot, index) => (
+                <FadeIn as="li" key={shot.src} delay={index * 80} className="border border-border bg-card">
+                  <figure className="flex h-full flex-col">
+                    <Image
+                      src={shot.src}
+                      alt={shot.alt}
+                      width={shot.width}
+                      height={shot.height}
+                      sizes="(min-width: 768px) 50vw, 100vw"
+                      className="h-auto w-full border-b border-border"
+                    />
+                    <figcaption className="flex flex-col gap-2 p-5">
+                      <span className="text-xs uppercase tracking-widest text-primary">{shot.title}</span>
+                      <span className="text-sm leading-relaxed text-muted-foreground">{shot.body}</span>
+                    </figcaption>
+                  </figure>
+                </FadeIn>
+              ))}
+            </ul>
+            <div className="mt-8 flex max-w-3xl flex-wrap items-start gap-3">
+              <Chip>{feature.dashboard.badge}</Chip>
+              <p className="text-xs leading-relaxed text-foreground/70">{feature.dashboard.note}</p>
+            </div>
+          </Section>
+        ) : null}
 
         <Section labelledBy="namespace-title">
           <div className="grid gap-12 lg:grid-cols-2 lg:items-start">
